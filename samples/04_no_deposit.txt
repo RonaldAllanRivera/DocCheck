@@ -1,0 +1,13 @@
+(Synthetic sample for testing. Not a real agreement; all names and addresses are invented.)
+
+RESIDENTIAL LEASE AGREEMENT
+
+This agreement is between Harbor View Apartments (Landlord) and Morgan Testcase (Tenant)
+for apartment 2B at 90 Demo Boulevard, Bayside.
+
+1. Term. The lease starts on 1 September 2026 and ends on 31 August 2027.
+2. Rent. The monthly rent is $980, due on the first day of each month.
+3. Pets. No pets are allowed without the Landlord's written consent.
+
+Signed: Morgan Testcase (Tenant), 25 August 2026
+Signed: Lee Harbor, for Harbor View Apartments (Landlord), 25 August 2026

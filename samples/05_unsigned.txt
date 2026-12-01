@@ -1,0 +1,13 @@
+(Synthetic sample for testing. Not a real agreement; all names and addresses are invented.)
+
+RESIDENTIAL LEASE AGREEMENT
+
+This agreement is between Cedar Lane Property Co. (Landlord) and Taylor Mockup (Tenant)
+for the unit at 5 Imaginary Lane, Hillcrest.
+
+1. Term. The lease starts on 1 January 2027 and ends on 31 December 2027.
+2. Rent. The monthly rent is $1,400, due on the first day of each month.
+3. Security deposit. The Tenant pays a security deposit of $2,800 before moving in.
+
+Tenant signature: ______________________   Date: __________
+Landlord signature: ____________________   Date: __________

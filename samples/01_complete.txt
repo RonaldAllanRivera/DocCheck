@@ -1,0 +1,14 @@
+(Synthetic sample for testing. Not a real agreement; all names and addresses are invented.)
+
+RESIDENTIAL LEASE AGREEMENT
+
+This agreement is between Sample Properties LLC (Landlord) and Alex Tenant (Tenant)
+for the apartment at 12 Example Street, Unit 3, Springfield.
+
+1. Term. The lease starts on 1 March 2026 and ends on 28 February 2027.
+2. Rent. The monthly rent is $1,200, due on the first day of each month.
+3. Security deposit. The Tenant pays a security deposit of $1,200 before moving in.
+4. Utilities. The Tenant pays for electricity and internet.
+
+Signed: Alex Tenant (Tenant), 15 February 2026
+Signed: Sam Owner, for Sample Properties LLC (Landlord), 15 February 2026

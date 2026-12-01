@@ -1,0 +1,13 @@
+(Synthetic sample for testing. Not a real agreement; all names and addresses are invented.)
+
+RESIDENTIAL LEASE AGREEMENT
+
+This agreement is between Northwind Rentals (Landlord) and Jamie Example (Tenant)
+for the house at 48 Placeholder Avenue, Riverton.
+
+1. Term. The lease starts on 1 April 2026.
+2. Rent. The monthly rent is $1,650, payable by bank transfer on the 5th of each month.
+3. Security deposit. A security deposit of $1,650 is due when this agreement is signed.
+
+Signed: Jamie Example (Tenant), 20 March 2026
+Signed: Pat Northwind, for Northwind Rentals (Landlord), 20 March 2026
