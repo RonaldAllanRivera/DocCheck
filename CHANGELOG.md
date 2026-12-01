@@ -1,5 +1,29 @@
 # Changelog
 
+## Phase 6: Wrap-up (2026-12-01)
+
+### Added
+- README covering:
+  - what it does and the architecture
+  - how the gates work
+  - why job state lives in a Modal Dict
+  - why Airtable is a view, not the source of truth
+  - the API, setup and run commands
+  - security notes, and a note that the samples are synthetic
+- `samples/`: five synthetic leases (complete, missing end date, rent in words, no deposit, unsigned).
+- `.github/workflows/ci.yml`: runs `uv sync --locked`, ruff, a ruff format check, mypy and pytest on pushes to `main` and on pull requests. Read-only permissions, no secrets. Uses `actions/checkout@v7` and `astral-sh/setup-uv@v10`.
+
+### Final run (deployed)
+All 5 samples were submitted as jobs and finished `done` within 26s. Exactly 5 Airtable rows exist for those Job IDs.
+
+| Sample | rent | term | deposit | signature |
+|---|---|---|---|---|
+| 01_complete | PASS | PASS | PASS | FLAG |
+| 02_missing_end_date | PASS | FAIL | PASS | FLAG |
+| 03_rent_in_words | PASS | PASS | PASS | FLAG |
+| 04_no_deposit | PASS | PASS | FLAG | FLAG |
+| 05_unsigned | PASS | PASS | PASS | FLAG |
+
 ## Phase 5: Airtable sync (2026-12-01)
 
 ### Added
