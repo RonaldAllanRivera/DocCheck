@@ -1,5 +1,21 @@
 # Changelog
 
+## Phase 3: Deploy to Modal (2026-12-01)
+
+### Added
+- `app/modal_app.py`:
+  - `modal.App("doccheck")`.
+  - The image is built from `uv.lock` (`uv_sync --no-dev`), plus the `app` package and `rules/`.
+  - Secrets `anthropic` and `airtable` are attached with `required_keys`, so a missing key fails at deploy time.
+  - The FastAPI app is served with `@modal.asgi_app(requires_proxy_auth=True)`.
+- The Modal secrets `anthropic` and `airtable` were created from the local `.env`.
+- Proxy auth: requests need the `Modal-Key` and `Modal-Secret` headers (a Modal proxy token, kept in `.env` as `MODAL_PROXY_KEY` / `MODAL_PROXY_SECRET`). Requests without them get 401 at Modal's edge, before the app runs.
+- README: local run, live test, `uv run modal serve` / `uv run modal deploy`, and how to call the endpoint with the headers.
+
+### Verified on the deployed URL
+- `GET /health` returns 200. `POST /check` returns sensible verdicts from `claude-haiku-5-5`. A bad ruleset returns 400. A request without the token returns 401.
+- The container logs contain rule IDs, verdicts and latency only, with no document text.
+
 ## Phase 2: AI provider, checker, sync endpoint (2026-12-01)
 
 ### Added
