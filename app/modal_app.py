@@ -32,9 +32,28 @@ secrets = [
 
 
 @app.function(secrets=secrets)
+def worker(job_id: str, text: str, ruleset: str) -> None:
+    """Background job: started by POST /jobs with .spawn(); state goes to the shared Dict."""
+    # Imported here so only the container needs the app's dependencies.
+    from app.ai.claude import ClaudeProvider
+    from app.api import configure_logging
+    from app.jobs import ModalDictJobStore, run_job
+
+    configure_logging()
+    run_job(ModalDictJobStore(), ClaudeProvider.from_env(), job_id, text, ruleset)
+
+
+@app.function(secrets=secrets)
 @modal.asgi_app(requires_proxy_auth=True)  # callers must send Modal-Key / Modal-Secret headers
 def web() -> "FastAPI":
-    # Imported here so only the container needs the app's dependencies.
-    from app.api import create_app_from_env
+    from app.ai.claude import ClaudeProvider
+    from app.api import configure_logging, create_app
+    from app.dispatch import ModalDispatcher
+    from app.jobs import ModalDictJobStore
 
-    return create_app_from_env()
+    configure_logging()
+    return create_app(
+        job_store=ModalDictJobStore(),
+        dispatcher=ModalDispatcher(worker),
+        provider=ClaudeProvider.from_env(),
+    )
