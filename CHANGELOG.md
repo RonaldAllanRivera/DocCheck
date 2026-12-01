@@ -1,5 +1,28 @@
 # Changelog
 
+## Phase 4: Background jobs with shared state (2026-12-01)
+
+### Added
+- `app/jobs.py`:
+  - The `JobStore` protocol.
+  - `DictJobStore` works over any dict-like storage. It is used by `InMemoryJobStore` (tests, local runs) and by `ModalDictJobStore` (a `modal.Dict` named `doccheck-jobs`, created if missing). Jobs are stored as plain JSON, not pickled classes, and every update writes the whole job at once.
+  - `run_job` is the worker. It sets `running` and runs the checker. On success it sets `done`, with the status and result in one write. On any exception it sets `failed` with a generic error, logging only the exception type.
+- `app/dispatch.py`: the `Dispatcher` protocol, `InlineDispatcher` (tests, local) and `ModalDispatcher` (`.spawn()` on the worker).
+- `POST /jobs` returns 202 with `{"job_id"}` immediately. An unknown ruleset returns 400 and nothing is dispatched.
+- `GET /jobs/{job_id}` reads only the job store and returns 404 for an unknown ID.
+- `app/modal_app.py`: a `worker` Modal function. `web()` now wires `ModalDictJobStore` and `ModalDispatcher`.
+
+### Changed
+- `create_app(job_store, dispatcher, provider)`. The setup lines in `test_health.py` and `test_api_check.py` were updated under the standing rule; no assertions changed.
+
+### Verified on the deployed URL
+- A job went `queued → running → done` with its result, written by the worker container and read by the web container. An unknown job ID returned 404.
+- A warm `POST /jobs` took 1.1s and the full job 3.5s. The first `POST` after the deploy took 7s because of the cold start.
+- The logs contain job IDs, rule IDs, verdicts and latency, with no document text.
+
+### Note
+- `modal.Dict` entries expire after 7 days without reads or writes, so old job IDs then return 404. Airtable (Phase 5) is the lasting view.
+
 ## Phase 3: Deploy to Modal (2026-12-01)
 
 ### Added
