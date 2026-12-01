@@ -153,3 +153,15 @@ def test_g6_ai_failure_flags_every_rule() -> None:
         (RENT_RULE.id, Verdict.FLAG, "AI call failed."),
         (SIGNATURE_RULE.id, Verdict.FLAG, "AI call failed."),
     ]
+
+
+# Duplicate answers for one rule -> FLAG (decided 2026-12-01, instead of last-answer-wins).
+# The single-answer good path is test_g1_ai_rule_with_the_same_answer_passes.
+
+
+def test_duplicate_answers_for_one_rule_become_flag() -> None:
+    answers = [answer(verdict="PASS"), answer(verdict="FAIL")]
+
+    [result] = apply_gates([RENT_RULE], answers, DOCUMENT)
+
+    assert result.verdict is Verdict.FLAG

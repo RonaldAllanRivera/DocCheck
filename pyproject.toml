@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Check a text document against a list of rules; the model suggests, code decides."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "anthropic>=2.15.0",
     "fastapi>=0.165.0",
+    "modal>=1.7.0",
     "pydantic>=2",
     "pyyaml>=6.0.4",
 ]
@@ -16,12 +18,14 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
     "types-pyyaml>=6.0.12.20261122",
+    "uvicorn>=0.55.0",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra"
+addopts = "-ra -m 'not live'"
+markers = ["live: calls real external APIs; run with: uv run --env-file .env pytest -m live"]
 
 [tool.ruff]
 line-length = 100
