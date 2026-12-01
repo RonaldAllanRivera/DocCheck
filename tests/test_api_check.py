@@ -44,9 +44,7 @@ def test_check_returns_one_verdict_per_rule_in_the_ruleset() -> None:
 
 @pytest.mark.parametrize("ruleset", ["does_not_exist", "../rules/lease_basic"])
 def test_unknown_ruleset_returns_400_with_a_generic_message(ruleset: str) -> None:
-    response = client_answering(NO_ANSWERS).post(
-        "/check", json={"text": LEASE, "ruleset": ruleset}
-    )
+    response = client_answering(NO_ANSWERS).post("/check", json={"text": LEASE, "ruleset": ruleset})
 
     assert response.status_code == 400
     assert response.json() == {"detail": "Unknown ruleset."}

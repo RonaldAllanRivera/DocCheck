@@ -4,6 +4,7 @@ The model suggests, code decides. A PASS or FAIL only stands if its quote really
 exists in the document; anything unproven becomes FLAG. See PLAN.md section 5.
 """
 
+from collections import defaultdict
 from collections.abc import Sequence
 
 from app.models import RawAnswer, RuleResult, Verdict
@@ -14,8 +15,10 @@ def apply_gates(
     rules: Sequence[Rule], answers: Sequence[RawAnswer], document: str
 ) -> list[RuleResult]:
     """Return one result per rule, in ruleset order. Answers for unknown rules are ignored."""
-    by_rule_id = {answer.rule_id: answer for answer in answers}
-    return [_judge(rule, by_rule_id.get(rule.id), document) for rule in rules]
+    answers_by_rule: defaultdict[str, list[RawAnswer]] = defaultdict(list)
+    for answer in answers:
+        answers_by_rule[answer.rule_id].append(answer)
+    return [_judge(rule, answers_by_rule[rule.id], document) for rule in rules]
 
 
 def flag_all(rules: Sequence[Rule], reason: str) -> list[RuleResult]:
@@ -23,14 +26,19 @@ def flag_all(rules: Sequence[Rule], reason: str) -> list[RuleResult]:
     return [_flag(rule, reason) for rule in rules]
 
 
-def _judge(rule: Rule, answer: RawAnswer | None, document: str) -> RuleResult:
+def _judge(rule: Rule, answers: list[RawAnswer], document: str) -> RuleResult:
     # Gate 1: some rules always need a person.
     if rule.check == "human":
         return _flag(rule, "Needs a person to check.")
 
     # Gate 5: the AI skipped this rule.
-    if answer is None:
+    if not answers:
         return _flag(rule, "The AI did not answer this rule.")
+
+    # More than one answer for the same rule: the AI was inconsistent, so a person decides.
+    if len(answers) > 1:
+        return _flag(rule, "The AI answered this rule more than once.")
+    answer = answers[0]
 
     # Gate 2: only PASS, FAIL or FLAG (trimmed, any case) are understood.
     verdict = _normalize_verdict(answer.verdict)

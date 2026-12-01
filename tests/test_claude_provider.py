@@ -37,9 +37,7 @@ ALL_FLAG = {"rent_amount_stated": Verdict.FLAG, "tenant_signature": Verdict.FLAG
 Handler = Callable[[httpx2.Request], httpx2.Response]
 
 
-def message_body(
-    content: list[dict[str, str]], stop_reason: str = "end_turn"
-) -> dict[str, object]:
+def message_body(content: list[dict[str, str]], stop_reason: str = "end_turn") -> dict[str, object]:
     """A complete Messages API response body, shaped like the real API's."""
     return {
         "id": "msg_test",
