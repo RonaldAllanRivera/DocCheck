@@ -222,6 +222,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "httpx2" },
+    { name = "modal" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -241,6 +242,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx2", specifier = ">=2.17.0" },
+    { name = "modal", specifier = ">=1.7.0" },
     { name = "mypy", specifier = ">=2.4.1" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },

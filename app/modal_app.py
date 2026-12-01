@@ -1,0 +1,40 @@
+"""Modal deployment: the DocCheck FastAPI app as a web endpoint.
+
+Run from the repo root:
+  uv run modal serve app/modal_app.py    # temporary dev URL with live reload
+  uv run modal deploy app/modal_app.py   # deployed URL
+"""
+
+from typing import TYPE_CHECKING
+
+import modal
+
+if TYPE_CHECKING:
+    from fastapi import FastAPI
+
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    # Runtime deps from uv.lock only: no pytest, mypy or a second modal in the image.
+    .uv_sync(extra_options="--no-dev")
+    .add_local_python_source("app")
+    # app/rules.py looks for rules/ next to the app package.
+    .add_local_dir("rules", remote_path="/root/rules")
+)
+
+app = modal.App("doccheck", image=image)
+
+secrets = [
+    modal.Secret.from_name("anthropic", required_keys=["ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"]),
+    modal.Secret.from_name(
+        "airtable", required_keys=["AIRTABLE_TOKEN", "AIRTABLE_BASE_ID", "AIRTABLE_TABLE"]
+    ),
+]
+
+
+@app.function(secrets=secrets)
+@modal.asgi_app(requires_proxy_auth=True)  # callers must send Modal-Key / Modal-Secret headers
+def web() -> "FastAPI":
+    # Imported here so only the container needs the app's dependencies.
+    from app.api import create_app_from_env
+
+    return create_app_from_env()
