@@ -11,7 +11,10 @@
   - the API, setup and run commands
   - security notes, and a note that the samples are synthetic
 - `samples/`: five synthetic leases (complete, missing end date, rent in words, no deposit, unsigned).
-- `.github/workflows/ci.yml`: runs `uv sync --locked`, ruff, a ruff format check, mypy and pytest on pushes to `main` and on pull requests. Read-only permissions, no secrets. Uses `actions/checkout@v7` and `astral-sh/setup-uv@v10`.
+- `.github/workflows/ci.yml`: runs `uv sync --locked`, ruff, a ruff format check, mypy and pytest on pushes to `main` and on pull requests. Read-only permissions, no secrets. Uses `actions/checkout@v7` and `astral-sh/setup-uv@v10.4.0`.
+
+### Fixed
+- First CI run failed at job setup: `astral-sh/setup-uv@v10` does not exist, because setup-uv publishes exact version tags only. Pinned to `v10.4.0`.
 
 ### Final run (deployed)
 All 5 samples were submitted as jobs and finished `done` within 26s. Exactly 5 Airtable rows exist for those Job IDs.
