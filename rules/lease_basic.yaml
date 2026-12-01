@@ -1,0 +1,14 @@
+ruleset: lease_basic
+rules:
+  - id: rent_amount_stated
+    question: "Does the agreement state a monthly rent amount?"
+    check: ai
+  - id: term_dates_stated
+    question: "Does the agreement state both a start date and an end date?"
+    check: ai
+  - id: security_deposit_stated
+    question: "Does the agreement state a security deposit amount?"
+    check: ai
+  - id: tenant_signature
+    question: "Is the agreement signed by the tenant?"
+    check: human       # always FLAG; signatures need a person
