@@ -5,6 +5,7 @@ POST and the GET from different containers, and containers start and stop.
 """
 
 import logging
+from collections.abc import Callable
 from typing import Any, Protocol
 
 import modal
@@ -89,9 +90,17 @@ class ModalDictJobStore(DictJobStore):
 
 
 def run_job(
-    store: JobStore, provider: AIProvider, job_id: str, text: str, ruleset_name: str
+    store: JobStore,
+    provider: AIProvider,
+    job_id: str,
+    text: str,
+    ruleset_name: str,
+    sync: Callable[[Job], object] | None = None,
 ) -> None:
-    """The worker: running -> done, or failed on any exception. Never leaves a job running."""
+    """The worker: running -> done, or failed on any exception. Never leaves a job running.
+
+    Once the job is finished and saved, `sync` (the Airtable view) gets the stored job.
+    """
     store.set_running(job_id)
     try:
         result = run_check(provider, load_ruleset(ruleset_name), text)
@@ -100,5 +109,18 @@ def run_job(
         # Exception type only: messages can quote the document. The client gets a generic error.
         logger.error("job failed job_id=%s error=%s", job_id, type(exc).__name__)
         store.set_failed(job_id, JOB_FAILED_MESSAGE)
-        return
-    logger.info("job done job_id=%s", job_id)
+    else:
+        logger.info("job done job_id=%s", job_id)
+
+    if sync is not None:
+        _sync_quietly(store, job_id, sync)
+
+
+def _sync_quietly(store: JobStore, job_id: str, sync: Callable[[Job], object]) -> None:
+    # Airtable is only a view: whatever happens here, the stored job stays as it is.
+    try:
+        job = store.get(job_id)
+        if job is not None:
+            sync(job)
+    except Exception as exc:
+        logger.error("sync failed job_id=%s error=%s", job_id, type(exc).__name__)

@@ -36,11 +36,20 @@ def worker(job_id: str, text: str, ruleset: str) -> None:
     """Background job: started by POST /jobs with .spawn(); state goes to the shared Dict."""
     # Imported here so only the container needs the app's dependencies.
     from app.ai.claude import ClaudeProvider
+    from app.airtable_sync import sync_job, table_from_env
     from app.api import configure_logging
     from app.jobs import ModalDictJobStore, run_job
 
     configure_logging()
-    run_job(ModalDictJobStore(), ClaudeProvider.from_env(), job_id, text, ruleset)
+    run_job(
+        ModalDictJobStore(),
+        ClaudeProvider.from_env(),
+        job_id,
+        text,
+        ruleset,
+        # Built inside the sync, so even a missing Airtable setting cannot fail the job.
+        sync=lambda job: sync_job(job, table_from_env()),
+    )
 
 
 @app.function(secrets=secrets)
