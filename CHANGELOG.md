@@ -1,5 +1,20 @@
 # Changelog
 
+## Phase 5: Airtable sync (2026-12-01)
+
+### Added
+- `app/airtable_sync.py`:
+  - `job_fields` maps a job to a Checks row: Job ID, Ruleset, Status, the PASS/FAIL/FLAG counts, flagged rule IDs separated by commas, Model, Latency ms, and Checked at (UTC). A failed job sends only Job ID, Ruleset, Status and Checked at. Rows never hold document text or quotes.
+  - `sync_job` upserts with `batch_upsert(key_fields=["Job ID"])`, so syncing a job twice never creates a duplicate row. On a 429 it waits 30, 60 and then 90 seconds for up to 3 retries, because Airtable's docs say to "wait 30 seconds" after a 429. Other errors are logged, with no retry. It never raises.
+  - `table_from_env` creates the pyairtable client with `retry_strategy=None`, because pyairtable retries 429s itself by default (5 times, up to 1.6s) and those retries would stack with ours.
+- `run_job(..., sync=...)`: after a job is saved (done or failed), the stored job is synced. Any sync failure is logged and never changes the job.
+- The Modal worker syncs every finished job. The Airtable client is built inside the sync, so a missing Airtable setting cannot fail a job.
+
+### Verified
+- The real Checks table schema matches the 10 field names the code writes, and `Status` has the options `done` and `failed`.
+- A job started on the deployed URL appeared as a row about 1s after `done`. Syncing the same job again against the real Airtable left 1 row.
+- The worker log shows `check`, then `job done`, then `airtable synced`, with no document text.
+
 ## Phase 4: Background jobs with shared state (2026-12-01)
 
 ### Added
