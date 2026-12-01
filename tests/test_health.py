@@ -2,10 +2,15 @@ from fastapi.testclient import TestClient
 
 from app.ai.fake import FakeProvider
 from app.api import create_app
+from app.dispatch import InlineDispatcher
+from app.jobs import InMemoryJobStore
 
 
 def test_health_returns_ok() -> None:
-    client = TestClient(create_app(provider=FakeProvider('{"answers": []}')))
+    store, provider = InMemoryJobStore(), FakeProvider('{"answers": []}')
+    client = TestClient(
+        create_app(job_store=store, dispatcher=InlineDispatcher(store, provider), provider=provider)
+    )
 
     response = client.get("/health")
 

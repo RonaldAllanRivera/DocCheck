@@ -5,13 +5,18 @@ from fastapi.testclient import TestClient
 
 from app.ai.fake import FakeProvider
 from app.api import MAX_TEXT_CHARS, create_app
+from app.dispatch import InlineDispatcher
+from app.jobs import InMemoryJobStore
 
 LEASE = "RESIDENTIAL LEASE AGREEMENT\nThe monthly rent is $1,200.\n"
 NO_ANSWERS = json.dumps({"answers": []})
 
 
 def client_answering(response_text: str) -> TestClient:
-    return TestClient(create_app(provider=FakeProvider(response_text)))
+    store, provider = InMemoryJobStore(), FakeProvider(response_text)
+    return TestClient(
+        create_app(job_store=store, dispatcher=InlineDispatcher(store, provider), provider=provider)
+    )
 
 
 def test_check_returns_one_verdict_per_rule_in_the_ruleset() -> None:
